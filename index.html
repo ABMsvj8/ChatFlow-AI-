@@ -1,0 +1,978 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>ChatFlow AI - ManyChat's Biggest Threat</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <style>
+        @keyframes fadeIn {
+            from { opacity: 0; transform: translateY(10px); }
+            to { opacity: 1; transform: translateY(0); }
+        }
+        @keyframes bounce {
+            0%, 100% { transform: translateY(0); }
+            50% { transform: translateY(-10px); }
+        }
+        .fade-in { animation: fadeIn 0.3s ease-out; }
+        .bounce { animation: bounce 1s infinite; }
+        html { scroll-behavior: smooth; }
+    </style>
+</head>
+<body class="bg-slate-900">
+    <div id="app"></div>
+
+    <script>
+        // State management
+        let state = {
+            view: 'landing',
+            step: 1,
+            selectedPlatform: null,
+            selectedGoal: null,
+            businessName: '',
+            tone: '',
+            commonQuestions: '',
+            successMetric: '',
+            chatMessages: [],
+            currentInput: '',
+            questionIndex: 0,
+            activeTab: 'scripted'
+        };
+
+        const platforms = [
+            { id: 'instagram', name: 'Instagram', emoji: '📱', desc: 'Handle DMs and comments', color: 'from-purple-500 to-pink-500' },
+            { id: 'facebook', name: 'Facebook Messenger', emoji: '💬', desc: 'Automate Messenger conversations', color: 'from-blue-600 to-blue-400' },
+            { id: 'whatsapp', name: 'WhatsApp', emoji: '📲', desc: 'Business messaging at scale', color: 'from-green-500 to-green-400' }
+        ];
+
+        const goals = [
+            { id: 'answer-dms', name: 'Answer Inbound DMs', emoji: '💬', desc: 'Respond to customer questions and messages automatically', color: 'bg-blue-500' },
+            { id: 'book-appointments', name: 'Book Appointments', emoji: '📅', desc: 'Qualify leads and schedule meetings on your calendar', color: 'bg-purple-500' },
+            { id: 'qualify-leads', name: 'Qualify & Nurture Leads', emoji: '🎯', desc: 'Ask questions, qualify interest, and route hot leads', color: 'bg-green-500' },
+            { id: 'support', name: 'Customer Support', emoji: '🛟', desc: 'Handle FAQs, troubleshooting, and support tickets', color: 'bg-orange-500' }
+        ];
+
+        const questions = [
+            { q: "Great! Let's start with the basics. What's your business name and what do you offer?", field: 'businessName', placeholder: 'e.g., "Fitness Studio offering personal training"' },
+            { q: "Perfect! Now, what tone should your agent use? Professional, friendly, casual, or something else?", field: 'tone', placeholder: 'e.g., "Friendly and energetic, like a personal trainer"' },
+            { q: "What are the most common questions your customers ask? List 3-5 examples.", field: 'commonQuestions', placeholder: 'e.g., "What are your prices? Do you offer trials?"' },
+            { q: "Last question! What does success look like? Should the agent book appointments, send links, or hand off to your team?", field: 'successMetric', placeholder: 'e.g., "Book a free trial class and add to CRM"' }
+        ];
+
+        function render() {
+            const app = document.getElementById('app');
+            
+            if (state.view === 'landing') {
+                app.innerHTML = renderLanding();
+            } else {
+                app.innerHTML = renderBuilder();
+            }
+            attachEventListeners();
+        }
+
+        function renderLanding() {
+            return `
+                <div class="min-h-screen bg-gradient-to-b from-slate-900 via-slate-800 to-slate-900 text-white">
+                    <!-- Navigation -->
+                    <nav class="border-b border-slate-700/50 backdrop-blur-sm bg-slate-900/50 sticky top-0 z-50">
+                        <div class="max-w-7xl mx-auto px-6 py-4 flex justify-between items-center">
+                            <div class="flex items-center gap-2">
+                                <div class="w-8 h-8 bg-blue-400 rounded-lg flex items-center justify-center">
+                                    <svg class="w-5 h-5 text-white" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                                        <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M8 12h.01M12 12h.01M16 12h.01M21 12c0 4.418-4.03 8-9 8a9.863 9.863 0 01-4.255-.949L3 20l1.395-3.72C3.512 15.042 3 13.574 3 12c0-4.418 4.03-8 9-8s9 3.582 9 8z"></path>
+                                    </svg>
+                                </div>
+                                <span class="text-2xl font-bold">ChatFlow AI</span>
+                            </div>
+                            <div class="flex gap-6 items-center">
+                                <a href="#features" class="hover:text-blue-400 transition cursor-pointer">Features</a>
+                                <a href="#how-it-works" class="hover:text-blue-400 transition cursor-pointer">How It Works</a>
+                                <a href="#pricing" class="hover:text-blue-400 transition cursor-pointer">Pricing</a>
+                                <button onclick="startBuilder()" class="bg-blue-500 hover:bg-blue-600 px-6 py-2 rounded-lg font-semibold transition">
+                                    Get Started
+                                </button>
+                            </div>
+                        </div>
+                    </nav>
+
+                    <!-- Hero Section -->
+                    <section class="max-w-7xl mx-auto px-6 py-20 text-center">
+                        <div class="inline-block bg-red-500/10 border border-red-500/30 rounded-full px-4 py-2 mb-6">
+                            <span class="text-red-400 font-semibold">ManyChat's Biggest Threat</span>
+                        </div>
+                        
+                        <h1 class="text-6xl font-bold mb-6 leading-tight">
+                            Stop Using <span class="text-red-400">Robotic Chatbots</span>.<br/>
+                            Start Using <span class="text-blue-400">Conversational AI Agents</span>.
+                        </h1>
+                        
+                        <p class="text-xl text-slate-300 mb-10 max-w-3xl mx-auto">
+                            ChatFlow AI replaces rigid, script-based chatbots with intelligent AI agents that understand intent, 
+                            hold natural conversations, and actually close deals—just like a real human team member.
+                        </p>
+                        
+                        <div class="flex gap-4 justify-center mb-16">
+                            <button onclick="startBuilder()" class="bg-blue-500 hover:bg-blue-600 px-8 py-4 rounded-lg font-semibold text-lg transition">
+                                Build Your Agent →
+                            </button>
+                            <button class="border-2 border-slate-600 hover:border-slate-500 px-8 py-4 rounded-lg font-semibold text-lg transition">
+                                Watch Demo
+                            </button>
+                        </div>
+
+                        <!-- Supported Platforms -->
+                        <div class="flex gap-8 justify-center items-center text-slate-400">
+                            <span class="text-sm">Works with:</span>
+                            <div class="flex gap-6">
+                                <div class="flex items-center gap-2">
+                                    <span class="text-2xl">📱</span>
+                                    <span>Instagram</span>
+                                </div>
+                                <div class="flex items-center gap-2">
+                                    <span class="text-2xl">💬</span>
+                                    <span>Facebook</span>
+                                </div>
+                                <div class="flex items-center gap-2">
+                                    <span class="text-2xl">📲</span>
+                                    <span>WhatsApp</span>
+                                </div>
+                            </div>
+                        </div>
+                    </section>
+
+                    <!-- Problem vs Solution -->
+                    <section class="bg-slate-800/50 py-20" id="comparison">
+                        <div class="max-w-6xl mx-auto px-6">
+                            <h2 class="text-4xl font-bold text-center mb-4">The Problem with Traditional Chatbots</h2>
+                            <p class="text-center text-slate-300 mb-12 text-lg">
+                                Scripted bots feel robotic, break easily, and lose customers. ChatFlow AI agents feel human.
+                            </p>
+
+                            <!-- Comparison Tabs -->
+                            <div class="flex gap-4 justify-center mb-8">
+                                <button onclick="setActiveTab('scripted')"
+                                    class="px-6 py-3 rounded-lg font-semibold transition ${state.activeTab === 'scripted' ? 'bg-red-500/20 border-2 border-red-500 text-red-400' : 'bg-slate-700 text-slate-400'}" 
+                                    id="tab-scripted">
+                                    ❌ Scripted Chatbot (ManyChat)
+                                </button>
+                                <button onclick="setActiveTab('ai')"
+                                    class="px-6 py-3 rounded-lg font-semibold transition ${state.activeTab === 'ai' ? 'bg-blue-500/20 border-2 border-blue-500 text-blue-400' : 'bg-slate-700 text-slate-400'}"
+                                    id="tab-ai">
+                                    ✅ ChatFlow AI Agent
+                                </button>
+                            </div>
+
+                            <!-- Comparison Content -->
+                            <div class="bg-slate-900 rounded-xl p-8 border border-slate-700" id="comparison-content">
+                                ${renderComparisonContent()}
+                            </div>
+                        </div>
+                    </section>
+
+                    <!-- Features Section -->
+                    <section id="features" class="max-w-7xl mx-auto px-6 py-20">
+                        <h2 class="text-4xl font-bold text-center mb-4">Why ChatFlow AI is Different</h2>
+                        <p class="text-center text-slate-300 mb-16 text-lg">
+                            Intent-driven AI that adapts to every conversation
+                        </p>
+
+                        <div class="grid md:grid-cols-2 lg:grid-cols-4 gap-8">
+                            ${[
+                                { emoji: '⚡', title: 'Intent Detection', desc: 'Understands what customers want, not just keywords. Adapts in real-time to conversation context.' },
+                                { emoji: '💬', title: 'Natural Conversations', desc: 'No forced buttons or rigid scripts. Flows like talking to a real person on your team.' },
+                                { emoji: '🌐', title: 'Multi-Platform', desc: 'Deploy across Instagram, Facebook, WhatsApp, and TikTok from one dashboard.' },
+                                { emoji: '📈', title: 'Built to Convert', desc: 'Qualifies leads, books appointments, handles objections, and drives sales automatically.' }
+                            ].map(feature => `
+                                <div class="bg-slate-800/50 border border-slate-700 rounded-xl p-6 hover:border-blue-500/50 transition">
+                                    <div class="text-5xl mb-4">${feature.emoji}</div>
+                                    <h3 class="text-xl font-bold mb-2">${feature.title}</h3>
+                                    <p class="text-slate-400">${feature.desc}</p>
+                                </div>
+                            `).join('')}
+                        </div>
+                    </section>
+
+                    <!-- How It Works -->
+                    <section id="how-it-works" class="bg-slate-800/50 py-20">
+                        <div class="max-w-6xl mx-auto px-6">
+                            <h2 class="text-4xl font-bold text-center mb-4">Build Your AI Agent in 5 Minutes</h2>
+                            <p class="text-center text-slate-300 mb-16 text-lg">
+                                No coding required. Our AI Guide handles everything.
+                            </p>
+
+                            <div class="space-y-8">
+                                ${[
+                                    { step: 1, title: 'Choose Your Platform', desc: 'Select Instagram, Facebook Messenger, WhatsApp, or TikTok. Connect your account securely.' },
+                                    { step: 2, title: 'Define Your Goal', desc: 'What should your agent do? Answer DMs, book appointments, qualify leads, or handle support.' },
+                                    { step: 3, title: 'Train with ChatFlow AI Guide', desc: 'Our AI assistant asks about your business, services, tone, and common questions. No manual setup needed.' },
+                                    { step: 4, title: 'AI Generates Your Agent', desc: 'ChatFlow automatically creates your agent\'s brain—system prompts, intent detection, and conversation logic.' },
+                                    { step: 5, title: 'Deploy & Monitor', desc: 'Go live instantly. Watch conversations, track performance, and refine your agent over time.' }
+                                ].map(item => `
+                                    <div class="flex gap-6 items-start">
+                                        <div class="w-12 h-12 bg-blue-500 rounded-full flex items-center justify-center font-bold text-xl flex-shrink-0">
+                                            ${item.step}
+                                        </div>
+                                        <div class="flex-1">
+                                            <h3 class="text-2xl font-bold mb-2">${item.title}</h3>
+                                            <p class="text-slate-300 text-lg">${item.desc}</p>
+                                        </div>
+                                    </div>
+                                `).join('')}
+                            </div>
+                        </div>
+                    </section>
+
+                    <!-- Pricing Section -->
+                    <section id="pricing" class="max-w-7xl mx-auto px-6 py-20">
+                        <h2 class="text-4xl font-bold text-center mb-4">Simple, Scalable Pricing</h2>
+                        <p class="text-center text-slate-300 mb-16 text-lg">
+                            Start free, scale as you grow
+                        </p>
+
+                        <div class="grid md:grid-cols-3 gap-8 max-w-5xl mx-auto">
+                            <!-- Starter -->
+                            <div class="bg-slate-800/50 border border-slate-700 rounded-xl p-8">
+                                <h3 class="text-2xl font-bold mb-2">Starter</h3>
+                                <p class="text-slate-400 mb-6">Perfect for testing</p>
+                                <div class="mb-6">
+                                    <span class="text-4xl font-bold">$49</span>
+                                    <span class="text-slate-400">/month</span>
+                                </div>
+                                <ul class="space-y-3 mb-8">
+                                    <li class="flex items-center gap-2">
+                                        <span class="text-green-400">✓</span>
+                                        <span>1 AI Agent</span>
+                                    </li>
+                                    <li class="flex items-center gap-2">
+                                        <span class="text-green-400">✓</span>
+                                        <span>1,000 messages/month</span>
+                                    </li>
+                                    <li class="flex items-center gap-2">
+                                        <span class="text-green-400">✓</span>
+                                        <span>1 platform</span>
+                                    </li>
+                                    <li class="flex items-center gap-2">
+                                        <span class="text-green-400">✓</span>
+                                        <span>Basic analytics</span>
+                                    </li>
+                                </ul>
+                                <button onclick="startBuilder()" class="w-full border-2 border-slate-600 hover:border-slate-500 py-3 rounded-lg font-semibold transition">
+                                    Start Free Trial
+                                </button>
+                            </div>
+
+                            <!-- Professional -->
+                            <div class="bg-gradient-to-br from-blue-500/10 to-purple-500/10 border-2 border-blue-500 rounded-xl p-8 relative">
+                                <div class="absolute -top-4 left-1/2 transform -translate-x-1/2 bg-blue-500 px-4 py-1 rounded-full text-sm font-semibold">
+                                    Most Popular
+                                </div>
+                                <h3 class="text-2xl font-bold mb-2">Professional</h3>
+                                <p class="text-slate-400 mb-6">For growing businesses</p>
+                                <div class="mb-6">
+                                    <span class="text-4xl font-bold">$149</span>
+                                    <span class="text-slate-400">/month</span>
+                                </div>
+                                <ul class="space-y-3 mb-8">
+                                    <li class="flex items-center gap-2">
+                                        <span class="text-green-400">✓</span>
+                                        <span>3 AI Agents</span>
+                                    </li>
+                                    <li class="flex items-center gap-2">
+                                        <span class="text-green-400">✓</span>
+                                        <span>10,000 messages/month</span>
+                                    </li>
+                                    <li class="flex items-center gap-2">
+                                        <span class="text-green-400">✓</span>
+                                        <span>All platforms</span>
+                                    </li>
+                                    <li class="flex items-center gap-2">
+                                        <span class="text-green-400">✓</span>
+                                        <span>Advanced analytics</span>
+                                    </li>
+                                    <li class="flex items-center gap-2">
+                                        <span class="text-green-400">✓</span>
+                                        <span>CRM integrations</span>
+                                    </li>
+                                </ul>
+                                <button onclick="startBuilder()" class="w-full bg-blue-500 hover:bg-blue-600 py-3 rounded-lg font-semibold transition">
+                                    Start Free Trial
+                                </button>
+                            </div>
+
+                            <!-- Enterprise -->
+                            <div class="bg-slate-800/50 border border-slate-700 rounded-xl p-8">
+                                <h3 class="text-2xl font-bold mb-2">Enterprise</h3>
+                                <p class="text-slate-400 mb-6">Custom solutions</p>
+                                <div class="mb-6">
+                                    <span class="text-4xl font-bold">Custom</span>
+                                </div>
+                                <ul class="space-y-3 mb-8">
+                                    <li class="flex items-center gap-2">
+                                        <span class="text-green-400">✓</span>
+                                        <span>Unlimited agents</span>
+                                    </li>
+                                    <li class="flex items-center gap-2">
+                                        <span class="text-green-400">✓</span>
+                                        <span>Unlimited messages</span>
+                                    </li>
+                                    <li class="flex items-center gap-2">
+                                        <span class="text-green-400">✓</span>
+                                        <span>All platforms</span>
+                                    </li>
+                                    <li class="flex items-center gap-2">
+                                        <span class="text-green-400">✓</span>
+                                        <span>White-label options</span>
+                                    </li>
+                                    <li class="flex items-center gap-2">
+                                        <span class="text-green-400">✓</span>
+                                        <span>Dedicated support</span>
+                                    </li>
+                                </ul>
+                                <button class="w-full border-2 border-slate-600 hover:border-slate-500 py-3 rounded-lg font-semibold transition">
+                                    Contact Sales
+                                </button>
+                            </div>
+                        </div>
+                    </section>
+
+                    <!-- CTA Section -->
+                    <section class="bg-gradient-to-r from-blue-600 to-purple-600 py-20">
+                        <div class="max-w-4xl mx-auto px-6 text-center">
+                            <h2 class="text-5xl font-bold mb-6">Ready to Replace Your Chatbots?</h2>
+                            <p class="text-xl mb-10 text-blue-100">
+                                Join businesses using AI agents that actually feel human and drive real results.
+                            </p>
+                            <div class="flex gap-4 justify-center">
+                                <button onclick="startBuilder()" class="bg-white text-blue-600 hover:bg-blue-50 px-8 py-4 rounded-lg font-semibold text-lg transition">
+                                    Start Free Trial →
+                                </button>
+                                <button class="border-2 border-white hover:bg-white/10 px-8 py-4 rounded-lg font-semibold text-lg transition">
+                                    Schedule Demo
+                                </button>
+                            </div>
+                        </div>
+                    </section>
+
+                    <!-- Footer -->
+                    <footer class="bg-slate-900 border-t border-slate-800 py-12">
+                        <div class="max-w-7xl mx-auto px-6">
+                            <div class="grid md:grid-cols-4 gap-8 mb-8">
+                                <div>
+                                    <div class="flex items-center gap-2 mb-4">
+                                        <div class="w-6 h-6 bg-blue-400 rounded"></div>
+                                        <span class="text-xl font-bold">ChatFlow AI</span>
+                                    </div>
+                                    <p class="text-slate-400">
+                                        The next generation of conversational automation for social messaging.
+                                    </p>
+                                </div>
+                                <div>
+                                    <h4 class="font-semibold mb-4">Product</h4>
+                                    <ul class="space-y-2 text-slate-400">
+                                        <li><a href="#features" class="hover:text-white transition cursor-pointer">Features</a></li>
+                                        <li><a href="#pricing" class="hover:text-white transition cursor-pointer">Pricing</a></li>
+                                        <li><a href="#" class="hover:text-white transition cursor-pointer">Documentation</a></li>
+                                    </ul>
+                                </div>
+                                <div>
+                                    <h4 class="font-semibold mb-4">Company</h4>
+                                    <ul class="space-y-2 text-slate-400">
+                                        <li><a href="#" class="hover:text-white transition cursor-pointer">About</a></li>
+                                        <li><a href="#" class="hover:text-white transition cursor-pointer">Blog</a></li>
+                                        <li><a href="#" class="hover:text-white transition cursor-pointer">Contact</a></li>
+                                    </ul>
+                                </div>
+                                <div>
+                                    <h4 class="font-semibold mb-4">Legal</h4>
+                                    <ul class="space-y-2 text-slate-400">
+                                        <li><a href="#" class="hover:text-white transition cursor-pointer">Privacy</a></li>
+                                        <li><a href="#" class="hover:text-white transition cursor-pointer">Terms</a></li>
+                                    </ul>
+                                </div>
+                            </div>
+                            <div class="border-t border-slate-800 pt-8 text-center text-slate-400">
+                                <p>© 2025 ChatFlow AI. All rights reserved.</p>
+                            </div>
+                        </div>
+                    </footer>
+                </div>
+            `;
+        }
+
+        function renderComparisonContent() {
+            if (state.activeTab === 'scripted') {
+                return `
+                    <div class="space-y-4">
+                        <div class="flex items-start gap-3">
+                            <div class="w-10 h-10 rounded-full bg-slate-700 flex items-center justify-center flex-shrink-0">
+                                🤖
+                            </div>
+                            <div class="flex-1">
+                                <div class="bg-slate-800 rounded-lg p-4 mb-2">
+                                    <p class="text-slate-300">Hi! I'm a bot. Click a button to continue:</p>
+                                    <div class="mt-3 space-y-2">
+                                        <button class="w-full bg-slate-700 p-2 rounded text-sm text-left">🛍️ Shop Now</button>
+                                        <button class="w-full bg-slate-700 p-2 rounded text-sm text-left">📞 Contact Support</button>
+                                        <button class="w-full bg-slate-700 p-2 rounded text-sm text-left">❓ FAQ</button>
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+                        
+                        <div class="flex items-start gap-3 justify-end">
+                            <div class="bg-blue-600 rounded-lg p-4 max-w-md">
+                                <p>Do you ship to Canada?</p>
+                            </div>
+                            <div class="w-10 h-10 rounded-full bg-blue-600 flex items-center justify-center flex-shrink-0">
+                                👤
+                            </div>
+                        </div>
+
+                        <div class="flex items-start gap-3">
+                            <div class="w-10 h-10 rounded-full bg-slate-700 flex items-center justify-center flex-shrink-0">
+                                🤖
+                            </div>
+                            <div class="bg-slate-800 rounded-lg p-4 max-w-md">
+                                <p class="text-slate-300">I didn't understand that. Please click a button:</p>
+                                <div class="mt-3 space-y-2">
+                                    <button class="w-full bg-slate-700 p-2 rounded text-sm text-left">🛍️ Shop Now</button>
+                                    <button class="w-full bg-slate-700 p-2 rounded text-sm text-left">📞 Contact Support</button>
+                                </div>
+                            </div>
+                        </div>
+
+                        <p class="text-center text-red-400 font-semibold mt-6">
+                            ❌ Breaks on unexpected questions • Feels robotic • Loses customers
+                        </p>
+                    </div>
+                `;
+            } else {
+                return `
+                    <div class="space-y-4">
+                        <div class="flex items-start gap-3">
+                            <div class="w-10 h-10 rounded-full bg-gradient-to-br from-blue-500 to-purple-500 flex items-center justify-center flex-shrink-0">
+                                ✨
+                            </div>
+                            <div class="bg-slate-800 rounded-lg p-4 max-w-md">
+                                <p class="text-slate-300">Hey! Thanks for reaching out. I'm here to help with any questions about our products or services. What can I help you with today?</p>
+                            </div>
+                        </div>
+                        
+                        <div class="flex items-start gap-3 justify-end">
+                            <div class="bg-blue-600 rounded-lg p-4 max-w-md">
+                                <p>Do you ship to Canada?</p>
+                            </div>
+                            <div class="w-10 h-10 rounded-full bg-blue-600 flex items-center justify-center flex-shrink-0">
+                                👤
+                            </div>
+                        </div>
+
+                        <div class="flex items-start gap-3">
+                            <div class="w-10 h-10 rounded-full bg-gradient-to-br from-blue-500 to-purple-500 flex items-center justify-center flex-shrink-0">
+                                ✨
+                            </div>
+                            <div class="bg-slate-800 rounded-lg p-4 max-w-md">
+                                <p class="text-slate-300">Yes! We ship to Canada. Standard shipping takes 5-7 business days and costs $12. Would you like to place an order, or do you have other questions about shipping?</p>
+                            </div>
+                        </div>
+
+                        <div class="flex items-start gap-3 justify-end">
+                            <div class="bg-blue-600 rounded-lg p-4 max-w-md">
+                                <p>What about customs fees?</p>
+                            </div>
+                            <div class="w-10 h-10 rounded-full bg-blue-600 flex items-center justify-center flex-shrink-0">
+                                👤
+                            </div>
+                        </div>
+
+                        <div class="flex items-start gap-3">
+                            <div class="w-10 h-10 rounded-full bg-gradient-to-br from-blue-500 to-purple-500 flex items-center justify-center flex-shrink-0">
+                                ✨
+                            </div>
+                            <div class="bg-slate-800 rounded-lg p-4 max-w-md">
+                                <p class="text-slate-300">Great question! Customs fees vary by province and order value. Generally, orders under $150 CAD avoid most duties. I can help you estimate fees for your specific order if you'd like!</p>
+                            </div>
+                        </div>
+
+                        <p class="text-center text-green-400 font-semibold mt-6">
+                            ✅ Understands intent • Natural conversation • Builds trust & closes sales
+                        </p>
+                    </div>
+                `;
+            }
+        }
+
+        function renderBuilder() {
+            return `
+                <div class="min-h-screen bg-gradient-to-b from-slate-900 via-slate-800 to-slate-900 text-white">
+                    <!-- Nav -->
+                    <nav class="border-b border-slate-700 bg-slate-900/50">
+                        <div class="max-w-7xl mx-auto px-6 py-4 flex justify-between items-center">
+                            <div class="flex items-center gap-2 cursor-pointer" onclick="exitBuilder()">
+                                <div class="w-8 h-8 bg-blue-500 rounded-lg"></div>
+                                <span class="text-2xl font-bold">ChatFlow AI</span>
+                            </div>
+                            <button onclick="exitBuilder()" class="text-slate-400 hover:text-white transition">
+                                Exit Builder
+                            </button>
+                        </div>
+                    </nav>
+
+                    <!-- Progress -->
+                    <div class="bg-slate-900/50 border-b border-slate-700">
+                        <div class="max-w-7xl mx-auto px-6 py-6">
+                            <div class="flex items-center justify-between mb-4">
+                                ${[1,2,3,4,5].map(s => `
+                                    <div class="flex items-center flex-1">
+                                        <div class="w-10 h-10 rounded-full flex items-center justify-center font-bold ${
+                                            s < state.step ? 'bg-green-500' : s === state.step ? 'bg-blue-500' : 'bg-slate-700 text-slate-400'
+                                        }">
+                                            ${s < state.step ? '✓' : s}
+                                        </div>
+                                        ${s < 5 ? `<div class="flex-1 h-1 mx-2 ${s < state.step ? 'bg-green-500' : 'bg-slate-700'}"></div>` : ''}
+                                    </div>
+                                `).join('')}
+                            </div>
+                            <div class="flex justify-between text-sm">
+                                <span class="${state.step === 1 ? 'text-blue-400 font-semibold' : 'text-slate-500'}">Platform</span>
+                                <span class="${state.step === 2 ? 'text-blue-400 font-semibold' : 'text-slate-500'}">Goal</span>
+                                <span class="${state.step === 3 ? 'text-blue-400 font-semibold' : 'text-slate-500'}">AI Guide</span>
+                                <span class="${state.step === 4 ? 'text-blue-400 font-semibold' : 'text-slate-500'}">Generate</span>
+                                <span class="${state.step === 5 ? 'text-blue-400 font-semibold' : 'text-slate-500'}">Deploy</span>
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- Content -->
+                    <div class="max-w-7xl mx-auto px-6 py-12 pb-32">
+                        ${renderStep()}
+                    </div>
+
+                    <!-- Footer Nav -->
+                    <div class="fixed bottom-0 left-0 right-0 bg-slate-900 border-t border-slate-700 py-6">
+                        <div class="max-w-7xl mx-auto px-6 flex justify-between items-center">
+                            <button onclick="prevStep()" ${state.step === 1 ? 'disabled' : ''} 
+                                class="px-6 py-3 rounded-lg font-semibold transition border-2 border-slate-600 hover:border-slate-500 disabled:opacity-50 disabled:cursor-not-allowed">
+                                ← Back
+                            </button>
+                            <span class="text-slate-400">Step ${state.step} of 5</span>
+                            <button onclick="nextStep()" ${!canProgress() ? 'disabled' : ''}
+                                class="px-6 py-3 rounded-lg font-semibold transition bg-blue-500 hover:bg-blue-600 disabled:bg-slate-700 disabled:cursor-not-allowed">
+                                ${state.step === 5 ? 'Complete' : 'Continue →'}
+                            </button>
+                        </div>
+                    </div>
+                </div>
+            `;
+        }
+
+        function renderStep() {
+            switch(state.step) {
+                case 1: return renderPlatformStep();
+                case 2: return renderGoalStep();
+                case 3: return renderChatStep();
+                case 4: return renderGenerateStep();
+                case 5: return renderCompleteStep();
+            }
+        }
+
+        function renderPlatformStep() {
+            return `
+                <div class="text-center mb-12">
+                    <h2 class="text-4xl font-bold mb-4">Choose Your Platform</h2>
+                    <p class="text-slate-400 text-lg">Where do you want your AI agent to operate?</p>
+                </div>
+                <div class="grid md:grid-cols-3 gap-6 max-w-5xl mx-auto">
+                    ${platforms.map(p => `
+                        <button onclick="selectPlatform('${p.id}')" 
+                            class="relative p-8 rounded-2xl border-2 transition ${
+                                state.selectedPlatform === p.id 
+                                    ? 'border-blue-500 bg-blue-500/10 scale-105' 
+                                    : 'border-slate-700 bg-slate-800/50 hover:border-slate-600'
+                            }">
+                            ${state.selectedPlatform === p.id ? '<div class="absolute -top-3 -right-3 w-8 h-8 bg-blue-500 rounded-full flex items-center justify-center">✓</div>' : ''}
+                            <div class="w-16 h-16 rounded-2xl bg-gradient-${p.color} flex items-center justify-center mb-6 mx-auto text-4xl">
+                                ${p.emoji}
+                            </div>
+                            <h3 class="text-xl font-bold mb-2">${p.name}</h3>
+                            <p class="text-slate-400">${p.desc}</p>
+                        </button>
+                    `).join('')}
+                </div>
+                <div class="text-center mt-8 text-sm text-slate-500">
+                    <p>✨ More platforms coming soon: TikTok, LinkedIn, Twitter DMs</p>
+                </div>
+            `;
+        }
+
+        function renderGoalStep() {
+            return `
+                <div class="text-center mb-12">
+                    <h2 class="text-4xl font-bold mb-4">Define Your Agent's Goal</h2>
+                    <p class="text-slate-400 text-lg">What should your AI agent help you accomplish?</p>
+                </div>
+                <div class="grid md:grid-cols-2 gap-6 max-w-4xl mx-auto">
+                    ${goals.map(g => `
+                        <button onclick="selectGoal('${g.id}')"
+                            class="relative p-6 rounded-2xl border-2 transition text-left ${
+                                state.selectedGoal === g.id 
+                                    ? 'border-blue-500 bg-blue-500/10 scale-105' 
+                                    : 'border-slate-700 bg-slate-800/50 hover:border-slate-600'
+                            }">
+                            ${state.selectedGoal === g.id ? '<div class="absolute -top-3 -right-3 w-8 h-8 bg-blue-500 rounded-full flex items-center justify-center">✓</div>' : ''}
+                            <div class="flex items-start gap-4">
+                                <div class="w-12 h-12 rounded-xl ${g.color} flex items-center justify-center flex-shrink-0 text-2xl">
+                                    ${g.emoji}
+                                </div>
+                                <div>
+                                    <h3 class="text-xl font-bold mb-2">${g.name}</h3>
+                                    <p class="text-slate-400">${g.desc}</p>
+                                </div>
+                            </div>
+                        </button>
+                    `).join('')}
+                </div>
+            `;
+        }
+
+        function renderChatStep() {
+            if (state.chatMessages.length === 0) {
+                state.chatMessages = [{
+                    type: 'ai',
+                    text: "Hi! I'm your ChatFlow AI Guide. I'm going to help you build your perfect AI agent by asking you a few questions about your business. This will only take about 5 minutes. Ready to get started?"
+                }];
+            }
+
+            return `
+                <div class="text-center mb-8">
+                    <div class="inline-flex items-center gap-2 bg-gradient-to-r from-blue-500/20 to-purple-500/20 border border-blue-500/30 rounded-full px-4 py-2 mb-4">
+                        <span class="text-2xl">✨</span>
+                        <span class="text-sm font-semibold text-blue-400">AI-Powered Onboarding</span>
+                    </div>
+                    <h2 class="text-4xl font-bold mb-4">ChatFlow AI Guide</h2>
+                    <p class="text-slate-400 text-lg">Answer a few questions so I can build the perfect agent for you</p>
+                </div>
+
+                <div class="max-w-3xl mx-auto">
+                    <div class="bg-slate-800/50 border border-slate-700 rounded-2xl overflow-hidden">
+                        <div class="h-96 overflow-y-auto p-6 space-y-4" id="chatBox">
+                            ${state.chatMessages.map(msg => `
+                                <div class="flex ${msg.type === 'user' ? 'justify-end' : 'justify-start'} fade-in">
+                                    <div class="flex items-start gap-3 max-w-[80%]">
+                                        ${msg.type === 'ai' ? '<div class="w-10 h-10 rounded-full bg-gradient-to-br from-blue-500 to-purple-500 flex items-center justify-center flex-shrink-0 text-xl">✨</div>' : ''}
+                                        <div class="rounded-2xl p-4 ${msg.type === 'ai' ? 'bg-slate-700/50 text-slate-100' : 'bg-blue-500 text-white'}">
+                                            <p class="whitespace-pre-wrap">${msg.text}</p>
+                                        </div>
+                                        ${msg.type === 'user' ? '<div class="w-10 h-10 rounded-full bg-blue-600 flex items-center justify-center flex-shrink-0 text-xl">👤</div>' : ''}
+                                    </div>
+                                </div>
+                            `).join('')}
+                        </div>
+
+                        <div class="border-t border-slate-700 p-4 bg-slate-900/50">
+                            ${state.questionIndex < questions.length ? `
+                                <div class="flex gap-2">
+                                    <input type="text" id="chatInput" 
+                                        placeholder="${questions[state.questionIndex].placeholder}"
+                                        class="flex-1 bg-slate-800 border border-slate-700 rounded-lg px-4 py-3 text-white placeholder-slate-500 focus:outline-none focus:border-blue-500 transition"
+                                        onkeypress="if(event.key==='Enter') sendMessage()">
+                                    <button onclick="sendMessage()" 
+                                        class="bg-blue-500 hover:bg-blue-600 px-6 py-3 rounded-lg font-semibold transition flex items-center gap-2">
+                                        Send
+                                        <span>→</span>
+                                    </button>
+                                </div>
+                            ` : `
+                                <div class="text-center py-2">
+                                    <p class="text-green-400 font-semibold">✅ All questions answered! Ready to generate your agent.</p>
+                                </div>
+                            `}
+                        </div>
+                    </div>
+
+                    <div class="mt-4 text-center text-sm text-slate-500">
+                        Question ${Math.min(state.questionIndex + 1, questions.length)} of ${questions.length}
+                    </div>
+                </div>
+            `;
+        }
+
+        function renderGenerateStep() {
+            return `
+                <div class="text-center mb-12">
+                    <div class="w-20 h-20 bg-gradient-to-br from-blue-500 to-purple-500 rounded-full flex items-center justify-center mx-auto mb-6 bounce">
+                        <span class="text-5xl">🤖</span>
+                    </div>
+                    <h2 class="text-4xl font-bold mb-4">Building Your AI Agent</h2>
+                    <p class="text-slate-400 text-lg">Generating custom system prompts, intent detection, and conversation logic...</p>
+                </div>
+
+                <div class="max-w-3xl mx-auto space-y-6 mb-8">
+                    ${[
+                        'Analyzing your business context',
+                        'Creating system prompt architecture',
+                        'Configuring intent detection logic',
+                        'Building conversation flow rules',
+                        'Setting up escalation protocols'
+                    ].map((step, i) => `
+                        <div class="bg-slate-800/50 border border-slate-700 rounded-xl p-6 flex items-center gap-4">
+                            <div class="w-12 h-12 rounded-full flex items-center justify-center ${
+                                i < 4 ? 'bg-green-500/20 border-2 border-green-500' : 'bg-slate-700 border-2 border-slate-600'
+                            }">
+                                ${i < 4 ? '<span class="text-2xl">✓</span>' : '<span class="text-2xl">⏳</span>'}
+                            </div>
+                            <div class="flex-1">
+                                <p class="font-semibold ${i < 4 ? 'text-white' : 'text-slate-400'}">${step}</p>
+                            </div>
+                        </div>
+                    `).join('')}
+                </div>
+
+                <div class="max-w-2xl mx-auto bg-gradient-to-br from-blue-500/10 to-purple-500/10 border-2 border-blue-500/30 rounded-2xl p-8">
+                    <div class="flex items-start gap-4 mb-6">
+                        <div class="w-16 h-16 rounded-2xl bg-gradient-to-br from-blue-500 to-purple-500 flex items-center justify-center text-4xl">
+                            🤖
+                        </div>
+                        <div>
+                            <h3 class="text-2xl font-bold mb-2">Your AI Agent Preview</h3>
+                            <p class="text-slate-400">Here's what we're creating for you</p>
+                        </div>
+                    </div>
+
+                    <div class="space-y-4">
+                        <div class="bg-slate-800/50 rounded-lg p-4">
+                            <p class="text-sm text-slate-400 mb-1">Platform</p>
+                            <p class="font-semibold">${platforms.find(p => p.id === state.selectedPlatform)?.name || 'Instagram'}</p>
+                        </div>
+                        <div class="bg-slate-800/50 rounded-lg p-4">
+                            <p class="text-sm text-slate-400 mb-1">Primary Goal</p>
+                            <p class="font-semibold">${goals.find(g => g.id === state.selectedGoal)?.name || 'Answer Inbound DMs'}</p>
+                        </div>
+                        <div class="bg-slate-800/50 rounded-lg p-4">
+                            <p class="text-sm text-slate-400 mb-1">Tone & Personality</p>
+                            <p class="font-semibold">${state.tone || 'Friendly and professional'}</p>
+                        </div>
+                        <div class="bg-slate-800/50 rounded-lg p-4">
+                            <p class="text-sm text-slate-400 mb-1">Knowledge Base</p>
+                            <p class="font-semibold">Trained on your business, FAQs, and success criteria</p>
+                        </div>
+                    </div>
+                </div>
+            `;
+        }
+
+        function renderCompleteStep() {
+            return `
+                <div class="text-center mb-12">
+                    <div class="w-20 h-20 bg-gradient-to-br from-green-500 to-green-400 rounded-full flex items-center justify-center mx-auto mb-6">
+                        <span class="text-5xl">✅</span>
+                    </div>
+                    <h2 class="text-4xl font-bold mb-4">Your Agent is Ready! 🎉</h2>
+                    <p class="text-slate-400 text-lg">Deploy it now and start automating conversations</p>
+                </div>
+
+                <div class="max-w-4xl mx-auto">
+                    <div class="bg-gradient-to-br from-green-500/10 to-blue-500/10 border-2 border-green-500/30 rounded-2xl p-8 mb-8">
+                        <h3 class="text-2xl font-bold mb-6">Agent Summary</h3>
+                        
+                        <div class="grid md:grid-cols-2 gap-6">
+                            <div>
+                                <p class="text-sm text-slate-400 mb-2">Connected Platform</p>
+                                <div class="flex items-center gap-2">
+                                    <span class="text-2xl">${platforms.find(p => p.id === state.selectedPlatform)?.emoji}</span>
+                                    <span class="font-semibold">${platforms.find(p => p.id === state.selectedPlatform)?.name || 'Instagram'}</span>
+                                </div>
+                            </div>
+
+                            <div>
+                                <p class="text-sm text-slate-400 mb-2">Agent Goal</p>
+                                <p class="font-semibold">${goals.find(g => g.id === state.selectedGoal)?.name || 'Answer Inbound DMs'}</p>
+                            </div>
+
+                            <div>
+                                <p class="text-sm text-slate-400 mb-2">Business Name</p>
+                                <p class="font-semibold">${state.businessName || 'Your Business'}</p>
+                            </div>
+
+                            <div>
+                                <p class="text-sm text-slate-400 mb-2">Status</p>
+                                <span class="inline-flex items-center gap-2 bg-green-500/20 border border-green-500/30 rounded-full px-3 py-1">
+                                    <div class="w-2 h-2 bg-green-400 rounded-full bounce"></div>
+                                    <span class="text-green-400 font-semibold text-sm">Ready to Deploy</span>
+                                </span>
+                            </div>
+                        </div>
+                    </div>
+
+                    <div class="grid md:grid-cols-3 gap-6 mb-8">
+                        <div class="bg-slate-800/50 border border-slate-700 rounded-xl p-6">
+                            <div class="w-12 h-12 bg-blue-500/20 rounded-lg flex items-center justify-center mb-4 text-2xl">
+                                ⚡
+                            </div>
+                            <h4 class="font-bold mb-2">Deploy Agent</h4>
+                            <p class="text-slate-400 text-sm">Activate your agent and start handling messages automatically</p>
+                        </div>
+
+                        <div class="bg-slate-800/50 border border-slate-700 rounded-xl p-6">
+                            <div class="w-12 h-12 bg-purple-500/20 rounded-lg flex items-center justify-center mb-4 text-2xl">
+                                💬
+                            </div>
+                            <h4 class="font-bold mb-2">Test Conversations</h4>
+                            <p class="text-slate-400 text-sm">Send test messages to see your agent in action</p>
+                        </div>
+
+                        <div class="bg-slate-800/50 border border-slate-700 rounded-xl p-6">
+                            <div class="w-12 h-12 bg-green-500/20 rounded-lg flex items-center justify-center mb-4 text-2xl">
+                                🎯
+                            </div>
+                            <h4 class="font-bold mb-2">Monitor Performance</h4>
+                            <p class="text-slate-400 text-sm">Track metrics and optimize your agent over time</p>
+                        </div>
+                    </div>
+
+                    <div class="flex gap-4 justify-center">
+                        <button onclick="alert('🎉 Congratulations! Your agent is ready to deploy. In the full version, this would connect to your social media accounts and go live!')" 
+                            class="bg-gradient-to-r from-blue-500 to-purple-500 hover:from-blue-600 hover:to-purple-600 px-8 py-4 rounded-xl font-semibold text-lg transition flex items-center gap-2">
+                            <span>⚡</span>
+                            Deploy Agent Now
+                        </button>
+                        <button onclick="exitBuilder()" class="border-2 border-slate-600 hover:border-slate-500 px-8 py-4 rounded-xl font-semibold text-lg transition">
+                            Back to Home
+                        </button>
+                    </div>
+                    
+                    <p class="text-center text-slate-400 text-sm mt-6">🎉 Demo complete! This is your fully functional agent builder!</p>
+                </div>
+            `;
+        }
+
+        // Event handlers
+        function startBuilder() {
+            state.view = 'builder';
+            state.step = 1;
+            state.selectedPlatform = null;
+            state.selectedGoal = null;
+            state.chatMessages = [];
+            state.questionIndex = 0;
+            state.businessName = '';
+            state.tone = '';
+            state.commonQuestions = '';
+            state.successMetric = '';
+            render();
+            window.scrollTo(0, 0);
+        }
+
+        function exitBuilder() {
+            if (state.step > 1) {
+                if (confirm('Exit agent builder? Your progress will be lost.')) {
+                    state.view = 'landing';
+                    render();
+                    window.scrollTo(0, 0);
+                }
+            } else {
+                state.view = 'landing';
+                render();
+                window.scrollTo(0, 0);
+            }
+        }
+
+        function selectPlatform(id) {
+            state.selectedPlatform = id;
+            render();
+        }
+
+        function selectGoal(id) {
+            state.selectedGoal = id;
+            render();
+        }
+
+        function setActiveTab(tab) {
+            state.activeTab = tab;
+            document.getElementById('comparison-content').innerHTML = renderComparisonContent();
+            
+            // Update tab styles
+            const scriptedTab = document.getElementById('tab-scripted');
+            const aiTab = document.getElementById('tab-ai');
+            
+            if (tab === 'scripted') {
+                scriptedTab.className = 'px-6 py-3 rounded-lg font-semibold transition bg-red-500/20 border-2 border-red-500 text-red-400';
+                aiTab.className = 'px-6 py-3 rounded-lg font-semibold transition bg-slate-700 text-slate-400';
+            } else {
+                scriptedTab.className = 'px-6 py-3 rounded-lg font-semibold transition bg-slate-700 text-slate-400';
+                aiTab.className = 'px-6 py-3 rounded-lg font-semibold transition bg-blue-500/20 border-2 border-blue-500 text-blue-400';
+            }
+        }
+
+        function sendMessage() {
+            const input = document.getElementById('chatInput');
+            if (!input || !input.value.trim()) return;
+
+            const msg = input.value.trim();
+            state.chatMessages.push({ type: 'user', text: msg });
+            
+            const currentQ = questions[state.questionIndex];
+            state[currentQ.field] = msg;
+
+            if (state.questionIndex < questions.length - 1) {
+                setTimeout(() => {
+                    state.questionIndex++;
+                    state.chatMessages.push({
+                        type: 'ai',
+                        text: questions[state.questionIndex].q
+                    });
+                    render();
+                    setTimeout(() => {
+                        const chatBox = document.getElementById('chatBox');
+                        if (chatBox) chatBox.scrollTop = chatBox.scrollHeight;
+                        const newInput = document.getElementById('chatInput');
+                        if (newInput) newInput.focus();
+                    }, 100);
+                }, 1000);
+            }
+
+            render();
+            setTimeout(() => {
+                const chatBox = document.getElementById('chatBox');
+                if (chatBox) chatBox.scrollTop = chatBox.scrollHeight;
+            }, 100);
+        }
+
+        function canProgress() {
+            if (state.step === 1) return state.selectedPlatform !== null;
+            if (state.step === 2) return state.selectedGoal !== null;
+            if (state.step === 3) return state.questionIndex >= questions.length;
+            return true;
+        }
+
+        function nextStep() {
+            if (canProgress() && state.step < 5) {
+                state.step++;
+                render();
+                window.scrollTo(0, 0);
+            }
+        }
+
+        function prevStep() {
+            if (state.step > 1) {
+                state.step--;
+                render();
+                window.scrollTo(0, 0);
+            }
+        }
+
+        function attachEventListeners() {
+            window.startBuilder = startBuilder;
+            window.exitBuilder = exitBuilder;
+            window.selectPlatform = selectPlatform;
+            window.selectGoal = selectGoal;
+            window.setActiveTab = setActiveTab;
+            window.sendMessage = sendMessage;
+            window.nextStep = nextStep;
+            window.prevStep = prevStep;
+        }
+
+        // Initial render
+        render();
+    </script>
+</body>
+</html>
